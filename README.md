@@ -1,84 +1,86 @@
-# VBDLIS Điền Nhanh — bộ công cụ nhập hồ sơ VBDLIS
+**English** | [Tiếng Việt](README-vi.md)
 
-Bộ công cụ nhập hồ sơ lên hệ thống VBDLIS (`bgi.mplis.gov.vn`) bằng Chrome
-extension tự động điền/bấm trên giao diện web, kèm skill Claude chuẩn bị dữ
-liệu từ TBXN + đơn đăng ký đã ký số.
+# VBDLIS Quick Fill — toolkit for entering dossiers into VBDLIS
 
-> **Không phải backend/API.** Extension không gọi API nào của VBDLIS, không
-> đọc cookie/token — chỉ thao tác DOM như người dùng, trong đúng tab Chrome
-> đã đăng nhập tài khoản chuyên viên/lãnh đạo UBND xã. Vì vậy nó **chạy trên
-> máy thợ (máy quản trị), không chạy trên máy chủ trung tâm**. Máy chủ chỉ
-> làm nguồn dữ liệu (Giai đoạn A) và nơi theo dõi tiến độ (Giai đoạn B).
-> Xem kế hoạch đầy đủ: `~/workspace/your_files/ke-hoach-tich-hop-vbdlis-a-b-c.md`
-> (bản trong repo: mục tiêu “Tích hợp tool VBDLIS vào hệ thống Bá Nin cho
-> nhiều địa bàn”, goal_36b2377745f3).
+A toolkit for entering land dossiers into the VBDLIS system
+(`bgi.mplis.gov.vn`) through a Chrome extension that auto-fills and clicks
+in the web UI, plus a Claude skill that prepares data from signed
+notifications (TBXN) and registration forms.
 
-## Trong thư mục này
+> **Not a backend/API.** The extension calls no VBDLIS API and reads no
+> cookies or tokens — it only manipulates the DOM like a user, in the exact
+> Chrome tab signed in as a commune specialist/leader account. It therefore
+> **runs on the operator's machine, not on a central server**. The server
+> only serves as the data source (Phase A) and progress tracker (Phase B).
 
-| Mục | Dùng để |
+## What's in this directory
+
+| Item | Purpose |
 |---|---|
-| `extension/` | Chrome extension Manifest V3 “VBDLIS Điền Nhanh” (v1.0.0) |
-| `skill/du-lieu-tool-cam-ly/` | Skill cho Claude: xử lý TBXN + đơn đăng ký đã ký thành data nạp tool |
-| `mau/mau-du-lieu-cam-ly.xlsx` | File Excel mẫu đúng cột tool đọc (**dòng mẫu xóa trước khi nạp**; số CCCD trong file là số mẫu) |
-| `DOC-TRUOC.md` | Hướng dẫn riêng xã Cẩm Lý (cài đặt, quy trình mỗi đợt, mục cần kiểm lại lần chạy đầu) |
-| `CHANGELOG.md` | Lịch sử version của extension + skill |
+| `extension/` | Chrome extension, Manifest V3, "VBDLIS Điền Nhanh" (v1.0.0) |
+| `skill/du-lieu-tool-cam-ly/` | Claude skill: turns signed TBXN + registration forms into tool-ready data |
+| `mau/mau-du-lieu-cam-ly.xlsx` | Sample Excel file with the exact columns the tool reads (**delete sample rows before loading**; ID numbers in it are samples) |
+| `DOC-TRUOC.md` | Commune-specific guide (install, per-batch workflow, first-run checks) |
+| `CHANGELOG.md` | Version history of the extension + skill |
 
-## Cài extension (máy thợ)
+## Installing the extension (operator machine)
 
-1. Giải nén release ra một thư mục cố định (đừng để trong thư mục Tải xuống rồi xóa).
-2. Mở Chrome, vào `chrome://extensions`, bật **Chế độ dành cho nhà phát triển**.
-3. Bấm **Tải tiện ích đã giải nén**, chọn thư mục `extension/`.
-4. Mở VBDLIS và bấm **Alt+W** để hiện bảng điền.
-5. Trong bảng, chọn **Vai trò** (Chuyên viên / Lãnh đạo), rồi nhập tài khoản
-   chuyển tiếp chuyên viên và lãnh đạo trong cài đặt. Tài khoản nằm trong
-   file `extension/cau-hinh.local.json` trên máy — **file này không lên git**
-   (xem `.gitignore` ở gốc repo).
+1. Unzip the release into a fixed folder (not Downloads, where it may be deleted).
+2. Open Chrome, go to `chrome://extensions`, enable **Developer mode**.
+3. Click **Load unpacked** and select the `extension/` folder.
+4. Open VBDLIS and press **Alt+W** to show the fill panel.
+5. In the panel, choose the **Role** (Specialist / Leader), then enter the
+   specialist and leader forwarding accounts in settings. Accounts live in
+   `extension/cau-hinh.local.json` on the machine — **this file never goes
+   to git** (see `.gitignore` at the repo root).
 
-Chi tiết luồng tự động (🤖 Tự động hết, vai trò Lãnh đạo, tab “Trường”,
-theo dõi tiến độ, thửa trùng…): `extension/HUONG-DAN.md`.
+Details of the automation flow (🤖 full auto, Leader role, "Fields" tab,
+progress tracking, duplicate parcels…): `extension/HUONG-DAN.md`.
 
-## Chuẩn bị dữ liệu (skill Claude)
+## Preparing data (Claude skill)
 
-1. Trên claude.ai, vào **Cài đặt → Capabilities / Skills**, bấm **Upload
-   skill**, chọn file release `du-lieu-tool-cam-ly-<version>.zip` (đóng gói
-   từ `skill/`).
-2. Nói với Claude, ví dụ: “xử lí data TB đã kí ở D:\…\TB Cam Ly 01-12,
-   chia 2 tab”. Claude cần được nối với máy (ứng dụng Claude desktop, thêm
-   thư mục) để đọc và ghi file.
-3. Kết quả: file `du-lieu-…-Phan-k.xlsx` và các thư mục `TB <số>`
-   (TBXN + DDK). Trong bảng tool: **Dữ liệu → Mở file…**, chọn file Excel
-   của phần đó, bật **🤖 Tự động**. Mỗi tab VBDLIS chạy một phần.
+1. On claude.ai, go to **Settings → Capabilities / Skills**, click **Upload
+   skill**, and pick the release file `du-lieu-tool-cam-ly-<version>.zip`
+   (packaged from `skill/`).
+2. Tell Claude, e.g. "process the signed TB data in D:\…\TB Cam Ly 01-12,
+   split into 2 tabs". Claude must be connected to the machine (Claude
+   desktop app with the folder added) to read and write files.
+3. Result: a `du-lieu-…-Phan-k.xlsx` file and `TB <number>` folders
+   (TBXN + registration form). In the tool panel: **Data → Open file…**,
+   pick that part's Excel file, enable **🤖 Auto**. Each VBDLIS tab runs
+   one part.
 
-Đường chính sau này (kế hoạch Giai đoạn A): hệ thống Bá Nin xuất trực tiếp
-file CSV/XLSX nạp cho extension từ dữ liệu hồ sơ trong PostgreSQL; skill
-chỉ còn là đường dự phòng cho đợt chưa có trong hệ thống.
+The main path going forward (Phase A plan): the Bá Nin system exports
+CSV/XLSX directly for the extension from dossier data in PostgreSQL; the
+skill remains only as a fallback for batches not yet in the system.
 
-## Cấu hình theo xã (hiện tại: chỉ Cẩm Lý)
+## Per-commune configuration (currently: one commune)
 
-Bản này hard-code xã Cẩm Lý (mã ĐVHC `07519`, ô Phường/Xã `7519`, số biên
-nhận `KH2959.07519.<tờ>.<thửa>` của thửa đầu, quy trình
-`BNI_XA_KH2959_DK_KCG`, điều kiện `3`, nguồn gốc NN `3` / đất ở `2`,
-thời hạn NN năm `2076` / đất ở Lâu dài). Giai đoạn C của kế hoạch sẽ tách
-các giá trị này thành cấu hình theo địa bàn để cùng một bản extension chạy
-được nhiều xã/phường — **chưa làm trong PR này**; PR này chỉ đưa nguyên
-vẹn bộ đang chạy vào repo.
+This build hard-codes one commune's values (administrative code, ward field,
+receipt number pattern, workflow code, condition and origin codes, term
+years). Phase C of the plan will move these into per-area configuration so
+one extension build serves many communes/wards.
 
-## Dữ liệu thật không lên git
+## Real data never goes to git
 
-- Không commit file dữ liệu đợt làm việc (`du-lieu*.json/xlsx/csv`,
-  thư mục `TB */`, thư mục `extension/data/` ngoài `.gitkeep`),
-  file `cau-hinh.local.json`, hay bất kỳ file nào chứa tên/CCCD/địa chỉ
-  người dân. CI (`.github/workflows/vbdlis.yml`) quét diff để chặn.
-- File sao lưu tiến độ của extension (`tien-do-vbdlis-….json`) vốn đã
-  được lọc (chỉ số TB, giờ, trạng thái — không tên, không số giấy tờ);
-  giữ nguyên quy tắc đó khi làm đồng bộ tiến độ lên server (Giai đoạn B).
+- Never commit batch data files (`du-lieu*.json/xlsx/csv`, `TB */` folders,
+  `extension/data/` beyond `.gitkeep`), `cau-hinh.local.json`, or any file
+  containing residents' names/ID numbers/addresses. CI scans diffs to block
+  this.
+- The extension's progress backup file (`tien-do-vbdlis-….json`) is already
+  filtered (only TB number, time, status — no names, no document numbers);
+  keep that rule when syncing progress to the server (Phase B).
 
 ## Release
 
-- Version duy nhất: `extension/manifest.json` (`version`) và
-  `extension/panel.js` (`PANEL_VERSION`) tăng cùng nhau; ghi vào
+- Single version source: `extension/manifest.json` (`version`) and
+  `extension/panel.js` (`PANEL_VERSION`) bump together; record in
   `CHANGELOG.md`.
-- Tag `vbdlis-v<version>` → GitHub Release đính kèm
-  `vbdlis-dien-nhanh-<version>.zip` + `.sha256` (đóng gói từ `extension/`)
-  và skill zip khi skill đổi. Release chỉ có code + mẫu trống, không có
-  dữ liệu đợt làm việc.
+- Tag `vbdlis-v<version>` → GitHub Release with
+  `vbdlis-dien-nhanh-<version>.zip` + `.sha256` (packaged from
+  `extension/`) and the skill zip when the skill changes. Releases contain
+  only code + blank templates, no batch data.
+
+## License
+
+MIT — see [LICENSE](LICENSE).
